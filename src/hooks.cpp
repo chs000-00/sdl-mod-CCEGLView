@@ -5,39 +5,12 @@
 
 #include <Geode/Geode.hpp>
 
-#include <Geode/modify/PlatformToolbox.hpp>
 #include <Geode/modify/CCTextFieldTTF.hpp>
 #include <Geode/modify/CCEGLView.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/modify/CCKeyboardDispatcher.hpp>
 
 #include "keymap.h"
-
-struct $modify(PlatformToolbox) {
-	static void showCursor() {
-		SDLManager::get().m_cursorHidden = false;
-
-		SDL_ShowCursor();
-		SDL_SetWindowRelativeMouseMode(SDLManager::get().m_window, false);
-		SDL_SetWindowMouseRect(SDLManager::get().m_window, nullptr);
-	}
-
-	static void hideCursor() {
-		SDLManager::get().m_cursorHidden = true;
-
-		SDL_HideCursor();
-	}
-
-	static void onModify(auto& self) {
-		if (GEODE_UNWRAP_IF_ERR(err, self.setHookPriority("PlatformToolbox::showCursor", geode::Priority::Replace))) {
-			geode::log::warn("Failed to set hook priority for PlatformToolbox::showCursor: {}", err);
-		}
-
-		if (GEODE_UNWRAP_IF_ERR(err, self.setHookPriority("PlatformToolbox::hideCursor", geode::Priority::Replace))) {
-			geode::log::warn("Failed to set hook priority for PlatformToolbox::hideCursor: {}", err);
-		}
-	}
-};
 
 SDL_Rect s_imeCandidate{};
 bool s_hasIMECandidate = false;
@@ -85,6 +58,19 @@ struct $modify(cocos2d::CCTextFieldTTF) {
 };
 
 struct $modify(cocos2d::CCEGLView) {
+
+ void showCursor(bool state) {
+	 SDLManager::get().m_cursorHidden = state;
+  if (state) {
+		 SDL_ShowCursor();
+   SDL_SetWindowRelativeMouseMode(SDLManager::get().m_window, false);
+		 SDL_SetWindowMouseRect(SDLManager::get().m_window, nullptr);
+  }
+  else {
+   SDL_HideCursor();
+  }
+ }
+
 	void setIMEKeyboardState(bool activated) override {
 		CCEGLView::setIMEKeyboardState(activated);
 
@@ -101,6 +87,12 @@ struct $modify(cocos2d::CCEGLView) {
 			}
 		}
 	}
+
+	static void onModify(auto& self) {
+			if (GEODE_UNWRAP_IF_ERR(err, self.setHookPriority("cocos2d::CCEGLView::showCursor", geode::Priority::Replace))) {
+				geode::log::warn("Failed to set hook priority for cocos2d::CCEGLView::showCursor: {}", err);
+			}
+		}
 };
 
 void enableLockCursor() {
