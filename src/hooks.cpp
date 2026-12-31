@@ -59,17 +59,17 @@ struct $modify(cocos2d::CCTextFieldTTF) {
 
 struct $modify(cocos2d::CCEGLView) {
 
- void showCursor(bool state) {
-	 SDLManager::get().m_cursorHidden = state;
-  if (state) {
-		 SDL_ShowCursor();
-   SDL_SetWindowRelativeMouseMode(SDLManager::get().m_window, false);
-		 SDL_SetWindowMouseRect(SDLManager::get().m_window, nullptr);
-  }
-  else {
-   SDL_HideCursor();
-  }
- }
+	void showCursor(bool state) {
+		SDLManager::get().m_cursorHidden = state;
+		if (state) {
+			SDL_ShowCursor();
+			SDL_SetWindowRelativeMouseMode(SDLManager::get().m_window, false);
+			SDL_SetWindowMouseRect(SDLManager::get().m_window, nullptr);
+		}
+		else {
+			SDL_HideCursor();
+		}
+	}
 
 	void setIMEKeyboardState(bool activated) override {
 		CCEGLView::setIMEKeyboardState(activated);
